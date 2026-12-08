@@ -14,7 +14,6 @@
 #include "LowEntryLatentActionNone.h"
 #include "LowEntryLatentActionObject.h"
 #include "LowEntryLatentActionString.h"
-#include "LowEntryLatentActionStruct.h"
 
 #include "LowEntryParsedHashcash.h"
 
@@ -84,7 +83,7 @@ void ULowEntryExtendedStandardLibrary::KismetSystemLibraryPrintString(UObject* W
 				case NM_Client:
 					// GPlayInEditorID 0 is always the server, so 1 will be first client.
 					// You want to keep this logic in sync with GeneratePIEViewportWindowTitle and UpdatePlayInEditorWorldDebugString
-					Prefix = FString::Printf(TEXT("Client %d: "), UE::GetPlayInEditorID());
+					Prefix = FString::Printf(TEXT("Client %d: "), GPlayInEditorID - 1);
 					break;
 				case NM_DedicatedServer:
 				case NM_ListenServer:
@@ -372,7 +371,7 @@ void ULowEntryExtendedStandardLibrary::GetBatteryCharge(int32& Percentage, bool&
 #endif
 }
 
-void ULowEntryExtendedStandardLibrary::GetBatteryTemperature(double& Celsius, bool& Success)
+void ULowEntryExtendedStandardLibrary::GetBatteryTemperature(float& Celsius, bool& Success)
 {
 #if defined( PLATFORM_ANDROID ) && PLATFORM_ANDROID
 	Success = true;
@@ -385,7 +384,7 @@ void ULowEntryExtendedStandardLibrary::GetBatteryTemperature(double& Celsius, bo
 }
 
 
-void ULowEntryExtendedStandardLibrary::GetCurrentVolumePercentage(double& Percentage, bool& Success)
+void ULowEntryExtendedStandardLibrary::GetCurrentVolumePercentage(float& Percentage, bool& Success)
 {
 #if defined( PLATFORM_ANDROID ) && PLATFORM_ANDROID
 	Success = true;
@@ -548,7 +547,7 @@ void ULowEntryExtendedStandardLibrary::SetGenericTeamId(AActor* Target, const ui
 }
 
 
-void ULowEntryExtendedStandardLibrary::SoundClass_SetVolume(USoundClass* SoundClass, const double Volume)
+void ULowEntryExtendedStandardLibrary::SoundClass_SetVolume(USoundClass* SoundClass, const float Volume)
 {
 	if (SoundClass == nullptr)
 	{
@@ -557,7 +556,7 @@ void ULowEntryExtendedStandardLibrary::SoundClass_SetVolume(USoundClass* SoundCl
 	SoundClass->Properties.Volume = Volume;
 }
 
-double ULowEntryExtendedStandardLibrary::SoundClass_GetVolume(USoundClass* SoundClass)
+float ULowEntryExtendedStandardLibrary::SoundClass_GetVolume(USoundClass* SoundClass)
 {
 	if (SoundClass == nullptr)
 	{
@@ -566,7 +565,7 @@ double ULowEntryExtendedStandardLibrary::SoundClass_GetVolume(USoundClass* Sound
 	return SoundClass->Properties.Volume;
 }
 
-void ULowEntryExtendedStandardLibrary::SoundClass_SetPitch(USoundClass* SoundClass, const double Pitch)
+void ULowEntryExtendedStandardLibrary::SoundClass_SetPitch(USoundClass* SoundClass, const float Pitch)
 {
 	if (SoundClass == nullptr)
 	{
@@ -575,7 +574,7 @@ void ULowEntryExtendedStandardLibrary::SoundClass_SetPitch(USoundClass* SoundCla
 	SoundClass->Properties.Pitch = Pitch;
 }
 
-double ULowEntryExtendedStandardLibrary::SoundClass_GetPitch(USoundClass* SoundClass)
+float ULowEntryExtendedStandardLibrary::SoundClass_GetPitch(USoundClass* SoundClass)
 {
 	if (SoundClass == nullptr)
 	{
@@ -613,11 +612,6 @@ void ULowEntryExtendedStandardLibrary::LatentAction_Create_Object(ULowEntryLaten
 void ULowEntryExtendedStandardLibrary::LatentAction_Create_String(ULowEntryLatentActionString*& LatentAction)
 {
 	LatentAction = ULowEntryLatentActionString::Create();
-}
-
-void ULowEntryExtendedStandardLibrary::LatentAction_Create_Struct(ULowEntryLatentActionStruct*& LatentAction)
-{
-	LatentAction = ULowEntryLatentActionStruct::Create();
 }
 
 
@@ -817,7 +811,7 @@ TArray<uint8> ULowEntryExtendedStandardLibrary::StringToBytesUtf8(const FString&
 	}
 
 	const FTCHARToUTF8 Src = FTCHARToUTF8(String.GetCharArray().GetData());
-	return TArray(reinterpret_cast<const uint8*>(Src.Get()), Src.Length());
+	return TArray<uint8>(reinterpret_cast<const uint8*>(Src.Get()), Src.Length());
 }
 
 FString ULowEntryExtendedStandardLibrary::BytesToStringUtf8(const TArray<uint8>& ByteArray, int32 Index, int32 Length)
@@ -1863,7 +1857,7 @@ void ULowEntryExtendedStandardLibrary::Texture2DToPixels(UTexture2D* Texture2D, 
 		Texture2D->UpdateResource();
 	}
 
-	FTexture2DMipMap& Mip0 = Texture2D->GetPlatformData()->Mips[0];
+	FTexture2DMipMap& Mip0 = Texture2D->PlatformData->Mips[0];
 	const int32 Mip0Width = Mip0.SizeX;
 	const int32 Mip0Height = Mip0.SizeY;
 
@@ -1963,9 +1957,9 @@ UTexture2D* ULowEntryExtendedStandardLibrary::DataToTexture2D(int32 Width, int32
 	Texture2D->MipGenSettings = TMGS_NoMipmaps;
 #endif
 
-	void* TextureData = Texture2D->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
+	void* TextureData = Texture2D->PlatformData->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
 	FMemory::Memcpy(TextureData, Src, Count);
-	Texture2D->GetPlatformData()->Mips[0].BulkData.Unlock();
+	Texture2D->PlatformData->Mips[0].BulkData.Unlock();
 
 	Texture2D->UpdateResource();
 	return Texture2D;
@@ -1987,9 +1981,9 @@ UTexture2D* ULowEntryExtendedStandardLibrary::DataToExistingTexture2D(UTexture2D
 	Texture2D->MipGenSettings = TMGS_NoMipmaps;
 #endif
 
-	void* TextureData = Texture2D->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
+	void* TextureData = Texture2D->PlatformData->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
 	FMemory::Memcpy(TextureData, Src, Count);
-	Texture2D->GetPlatformData()->Mips[0].BulkData.Unlock();
+	Texture2D->PlatformData->Mips[0].BulkData.Unlock();
 
 	Texture2D->UpdateResource();
 	return Texture2D;
@@ -2147,23 +2141,23 @@ void ULowEntryExtendedStandardLibrary::TextureUpdateResource(UTexture* Texture)
 }
 
 
-void ULowEntryExtendedStandardLibrary::SceneCapture2D_GetFov(ASceneCapture2D* SceneCapture2D, double& Fov)
+void ULowEntryExtendedStandardLibrary::SceneCapture2D_GetFov(ASceneCapture2D* SceneCapture2D, float& Fov)
 {
 	Fov = SceneCapture2D->GetCaptureComponent2D()->FOVAngle;
 }
 
-void ULowEntryExtendedStandardLibrary::SceneCapture2D_SetFov(ASceneCapture2D* SceneCapture2D, const double Fov)
+void ULowEntryExtendedStandardLibrary::SceneCapture2D_SetFov(ASceneCapture2D* SceneCapture2D, const float Fov)
 {
 	SceneCapture2D->GetCaptureComponent2D()->FOVAngle = Fov;
 }
 
 
-void ULowEntryExtendedStandardLibrary::SceneCaptureComponent2D_GetFov(USceneCaptureComponent2D* SceneCaptureComponent2D, double& Fov)
+void ULowEntryExtendedStandardLibrary::SceneCaptureComponent2D_GetFov(USceneCaptureComponent2D* SceneCaptureComponent2D, float& Fov)
 {
 	Fov = SceneCaptureComponent2D->FOVAngle;
 }
 
-void ULowEntryExtendedStandardLibrary::SceneCaptureComponent2D_SetFov(USceneCaptureComponent2D* SceneCaptureComponent2D, const double Fov)
+void ULowEntryExtendedStandardLibrary::SceneCaptureComponent2D_SetFov(USceneCaptureComponent2D* SceneCaptureComponent2D, const float Fov)
 {
 	SceneCaptureComponent2D->FOVAngle = Fov;
 }
@@ -2423,22 +2417,22 @@ bool ULowEntryExtendedStandardLibrary::GreaterEqualStringString(const FString& A
 }
 
 
-bool ULowEntryExtendedStandardLibrary::LessIntegerFloat(const int32 A, const double B)
+bool ULowEntryExtendedStandardLibrary::LessIntegerFloat(const int32 A, const float B)
 {
 	return (A < B);
 }
 
-bool ULowEntryExtendedStandardLibrary::GreaterIntegerFloat(const int32 A, const double B)
+bool ULowEntryExtendedStandardLibrary::GreaterIntegerFloat(const int32 A, const float B)
 {
 	return (A > B);
 }
 
-bool ULowEntryExtendedStandardLibrary::LessEqualIntegerFloat(const int32 A, const double B)
+bool ULowEntryExtendedStandardLibrary::LessEqualIntegerFloat(const int32 A, const float B)
 {
 	return (A <= B);
 }
 
-bool ULowEntryExtendedStandardLibrary::GreaterEqualIntegerFloat(const int32 A, const double B)
+bool ULowEntryExtendedStandardLibrary::GreaterEqualIntegerFloat(const int32 A, const float B)
 {
 	return (A >= B);
 }
@@ -2465,43 +2459,43 @@ bool ULowEntryExtendedStandardLibrary::GreaterEqualIntegerByte(const int32 A, co
 }
 
 
-bool ULowEntryExtendedStandardLibrary::LessFloatInteger(const double A, const int32 B)
+bool ULowEntryExtendedStandardLibrary::LessFloatInteger(const float A, const int32 B)
 {
 	return (A < B);
 }
 
-bool ULowEntryExtendedStandardLibrary::GreaterFloatInteger(const double A, const int32 B)
+bool ULowEntryExtendedStandardLibrary::GreaterFloatInteger(const float A, const int32 B)
 {
 	return (A > B);
 }
 
-bool ULowEntryExtendedStandardLibrary::LessEqualFloatInteger(const double A, const int32 B)
+bool ULowEntryExtendedStandardLibrary::LessEqualFloatInteger(const float A, const int32 B)
 {
 	return (A <= B);
 }
 
-bool ULowEntryExtendedStandardLibrary::GreaterEqualFloatInteger(const double A, const int32 B)
+bool ULowEntryExtendedStandardLibrary::GreaterEqualFloatInteger(const float A, const int32 B)
 {
 	return (A >= B);
 }
 
 
-bool ULowEntryExtendedStandardLibrary::LessFloatByte(const double A, const uint8 B)
+bool ULowEntryExtendedStandardLibrary::LessFloatByte(const float A, const uint8 B)
 {
 	return (A < B);
 }
 
-bool ULowEntryExtendedStandardLibrary::GreaterFloatByte(const double A, const uint8 B)
+bool ULowEntryExtendedStandardLibrary::GreaterFloatByte(const float A, const uint8 B)
 {
 	return (A > B);
 }
 
-bool ULowEntryExtendedStandardLibrary::LessEqualFloatByte(const double A, const uint8 B)
+bool ULowEntryExtendedStandardLibrary::LessEqualFloatByte(const float A, const uint8 B)
 {
 	return (A <= B);
 }
 
-bool ULowEntryExtendedStandardLibrary::GreaterEqualFloatByte(const double A, const uint8 B)
+bool ULowEntryExtendedStandardLibrary::GreaterEqualFloatByte(const float A, const uint8 B)
 {
 	return (A >= B);
 }
@@ -2528,28 +2522,28 @@ bool ULowEntryExtendedStandardLibrary::GreaterEqualByteInteger(const uint8 A, co
 }
 
 
-bool ULowEntryExtendedStandardLibrary::LessByteFloat(const uint8 A, const double B)
+bool ULowEntryExtendedStandardLibrary::LessByteFloat(const uint8 A, const float B)
 {
 	return (A < B);
 }
 
-bool ULowEntryExtendedStandardLibrary::GreaterByteFloat(const uint8 A, const double B)
+bool ULowEntryExtendedStandardLibrary::GreaterByteFloat(const uint8 A, const float B)
 {
 	return (A > B);
 }
 
-bool ULowEntryExtendedStandardLibrary::LessEqualByteFloat(const uint8 A, const double B)
+bool ULowEntryExtendedStandardLibrary::LessEqualByteFloat(const uint8 A, const float B)
 {
 	return (A <= B);
 }
 
-bool ULowEntryExtendedStandardLibrary::GreaterEqualByteFloat(const uint8 A, const double B)
+bool ULowEntryExtendedStandardLibrary::GreaterEqualByteFloat(const uint8 A, const float B)
 {
 	return (A >= B);
 }
 
 
-double ULowEntryExtendedStandardLibrary::RoundDecimals(double Number, int32 Decimals)
+float ULowEntryExtendedStandardLibrary::RoundDecimals(float Number, int32 Decimals)
 {
 	if (Number == 0)
 	{
@@ -2563,7 +2557,7 @@ double ULowEntryExtendedStandardLibrary::RoundDecimals(double Number, int32 Deci
 		{
 			Multiplier *= 10;
 		}
-		double MultiplierFloat = static_cast<double>(Multiplier);
+		float MultiplierFloat = static_cast<float>(Multiplier);
 		return FMath::RoundToFloat(Number * MultiplierFloat) / MultiplierFloat;
 	}
 	if (Decimals < 0)
@@ -2573,13 +2567,13 @@ double ULowEntryExtendedStandardLibrary::RoundDecimals(double Number, int32 Deci
 		{
 			Divider *= 10;
 		}
-		double DividerFloat = static_cast<double>(Divider);
+		float DividerFloat = static_cast<float>(Divider);
 		return FMath::RoundToFloat(Number / DividerFloat) * DividerFloat;
 	}
 	return FMath::RoundToFloat(Number);
 }
 
-double ULowEntryExtendedStandardLibrary::CeilDecimals(double Number, int32 Decimals)
+float ULowEntryExtendedStandardLibrary::CeilDecimals(float Number, int32 Decimals)
 {
 	if (Number == 0)
 	{
@@ -2593,7 +2587,7 @@ double ULowEntryExtendedStandardLibrary::CeilDecimals(double Number, int32 Decim
 		{
 			Multiplier *= 10;
 		}
-		double MultiplierFloat = static_cast<double>(Multiplier);
+		float MultiplierFloat = static_cast<float>(Multiplier);
 		return FMath::CeilToFloat(Number * MultiplierFloat) / MultiplierFloat;
 	}
 	if (Decimals < 0)
@@ -2603,13 +2597,13 @@ double ULowEntryExtendedStandardLibrary::CeilDecimals(double Number, int32 Decim
 		{
 			Divider *= 10;
 		}
-		double DividerFloat = static_cast<double>(Divider);
+		float DividerFloat = static_cast<float>(Divider);
 		return FMath::CeilToFloat(Number / DividerFloat) * DividerFloat;
 	}
 	return FMath::CeilToFloat(Number);
 }
 
-double ULowEntryExtendedStandardLibrary::FloorDecimals(double Number, int32 Decimals)
+float ULowEntryExtendedStandardLibrary::FloorDecimals(float Number, int32 Decimals)
 {
 	if (Number == 0)
 	{
@@ -2623,7 +2617,7 @@ double ULowEntryExtendedStandardLibrary::FloorDecimals(double Number, int32 Deci
 		{
 			Multiplier *= 10;
 		}
-		double MultiplierFloat = static_cast<double>(Multiplier);
+		float MultiplierFloat = static_cast<float>(Multiplier);
 		return FMath::FloorToFloat(Number * MultiplierFloat) / MultiplierFloat;
 	}
 	if (Decimals < 0)
@@ -2633,7 +2627,7 @@ double ULowEntryExtendedStandardLibrary::FloorDecimals(double Number, int32 Deci
 		{
 			Divider *= 10;
 		}
-		double DividerFloat = static_cast<double>(Divider);
+		float DividerFloat = static_cast<float>(Divider);
 		return FMath::FloorToFloat(Number / DividerFloat) * DividerFloat;
 	}
 	return FMath::FloorToFloat(Number);
@@ -2835,19 +2829,19 @@ void ULowEntryExtendedStandardLibrary::SortFloatArrayDirectly(UPARAM(ref) TArray
 }
 
 
-TArray<double> ULowEntryExtendedStandardLibrary::SortDoubleArray(const TArray<double>& DoubleArray, const bool Reversed)
+TArray<float> ULowEntryExtendedStandardLibrary::SortDoubleArray(const TArray<float>& DoubleArray, const bool Reversed)
 {
-	TArray<double> Array = DoubleArray;
+	TArray<float> Array = DoubleArray;
 	if (!Reversed)
 	{
-		Array.Sort([](const double A, const double B)
+		Array.Sort([](const float A, const float B)
 		{
 			return A < B;
 		});
 	}
 	else
 	{
-		Array.Sort([](const double A, const double B)
+		Array.Sort([](const float A, const float B)
 		{
 			return A > B;
 		});
@@ -2855,18 +2849,18 @@ TArray<double> ULowEntryExtendedStandardLibrary::SortDoubleArray(const TArray<do
 	return Array;
 }
 
-void ULowEntryExtendedStandardLibrary::SortDoubleArrayDirectly(UPARAM(ref) TArray<double>& DoubleArray, const bool Reversed)
+void ULowEntryExtendedStandardLibrary::SortDoubleArrayDirectly(UPARAM(ref) TArray<float>& DoubleArray, const bool Reversed)
 {
 	if (!Reversed)
 	{
-		DoubleArray.Sort([](const double A, const double B)
+		DoubleArray.Sort([](const float A, const float B)
 		{
 			return A < B;
 		});
 	}
 	else
 	{
-		DoubleArray.Sort([](const double A, const double B)
+		DoubleArray.Sort([](const float A, const float B)
 		{
 			return A > B;
 		});
@@ -3038,54 +3032,7 @@ void ULowEntryExtendedStandardLibrary::SortObjectArrayDirectly(UPARAM(ref) TArra
 }
 
 
-TArray<FInstancedStruct> ULowEntryExtendedStandardLibrary::SortStructArray(const TArray<FInstancedStruct>& StructArray, FDelegateULowEntryExtendedStandardLibraryCompareStructs Comparator, const bool Reversed)
-{
-	TArray<FInstancedStruct> Array = StructArray;
-	if (!Reversed)
-	{
-		Array.Sort([Comparator](const FInstancedStruct& A, const FInstancedStruct& B)
-		{
-			bool Result = false;
-			Comparator.Execute(A, B, Result);
-			return Result;
-		});
-	}
-	else
-	{
-		Array.Sort([Comparator](const FInstancedStruct& A, const FInstancedStruct& B)
-		{
-			bool Result = false;
-			Comparator.Execute(A, B, Result);
-			return !Result;
-		});
-	}
-	return Array;
-}
-
-void ULowEntryExtendedStandardLibrary::SortStructArrayDirectly(UPARAM(ref) TArray<FInstancedStruct>& StructArray, FDelegateULowEntryExtendedStandardLibraryCompareStructs Comparator, const bool Reversed)
-{
-	if (!Reversed)
-	{
-		StructArray.Sort([Comparator](const FInstancedStruct& A, const FInstancedStruct& B)
-		{
-			bool Result = false;
-			Comparator.Execute(A, B, Result);
-			return Result;
-		});
-	}
-	else
-	{
-		StructArray.Sort([Comparator](const FInstancedStruct& A, const FInstancedStruct& B)
-		{
-			bool Result = false;
-			Comparator.Execute(A, B, Result);
-			return !Result;
-		});
-	}
-}
-
-
-void ULowEntryExtendedStandardLibrary::RandomDelay(UObject* WorldContextObject, double MinDuration, double MaxDuration, FLatentActionInfo LatentInfo)
+void ULowEntryExtendedStandardLibrary::RandomDelay(UObject* WorldContextObject, float MinDuration, float MaxDuration, FLatentActionInfo LatentInfo)
 {
 	if (UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull))
 	{
@@ -3097,7 +3044,7 @@ void ULowEntryExtendedStandardLibrary::RandomDelay(UObject* WorldContextObject, 
 	}
 }
 
-void ULowEntryExtendedStandardLibrary::RetriggerableRandomDelay(UObject* WorldContextObject, double MinDuration, double MaxDuration, FLatentActionInfo LatentInfo)
+void ULowEntryExtendedStandardLibrary::RetriggerableRandomDelay(UObject* WorldContextObject, float MinDuration, float MaxDuration, FLatentActionInfo LatentInfo)
 {
 	if (UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull))
 	{
@@ -3491,7 +3438,7 @@ void ULowEntryExtendedStandardLibrary::TickFrames(UObject* WorldContextObject, F
 	World->GetLatentActionManager().AddNewAction(LatentInfo.CallbackTarget, LatentInfo.UUID, new FLowEntryTickFrames(LatentInfo, Ticks, FramesInterval, Tick));
 }
 
-void ULowEntryExtendedStandardLibrary::TickSeconds(UObject* WorldContextObject, FLatentActionInfo LatentInfo, const int32 Ticks, const double SecondsInterval, int32& Tick)
+void ULowEntryExtendedStandardLibrary::TickSeconds(UObject* WorldContextObject, FLatentActionInfo LatentInfo, const int32 Ticks, const float SecondsInterval, int32& Tick)
 {
 	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull);
 	if (World == nullptr)
@@ -3570,7 +3517,7 @@ ULowEntryByteDataEntry* ULowEntryExtendedStandardLibrary::ByteDataEntry_CreateFr
 	return ULowEntryByteDataEntry::CreateFromFloat(Value);
 }
 
-ULowEntryByteDataEntry* ULowEntryExtendedStandardLibrary::ByteDataEntry_CreateFromDouble(const double Value)
+ULowEntryByteDataEntry* ULowEntryExtendedStandardLibrary::ByteDataEntry_CreateFromDouble(const float Value)
 {
 	return ULowEntryByteDataEntry::CreateFromDouble(Value);
 }
@@ -3631,7 +3578,7 @@ ULowEntryByteDataEntry* ULowEntryExtendedStandardLibrary::ByteDataEntry_CreateFr
 	return ULowEntryByteDataEntry::CreateFromFloatArray(Value);
 }
 
-ULowEntryByteDataEntry* ULowEntryExtendedStandardLibrary::ByteDataEntry_CreateFromDoubleArray(const TArray<double>& Value)
+ULowEntryByteDataEntry* ULowEntryExtendedStandardLibrary::ByteDataEntry_CreateFromDoubleArray(const TArray<float>& Value)
 {
 	return ULowEntryByteDataEntry::CreateFromDoubleArray(Value);
 }
@@ -3744,7 +3691,7 @@ ULowEntryBitDataEntry* ULowEntryExtendedStandardLibrary::BitDataEntry_CreateFrom
 	return ULowEntryBitDataEntry::CreateFromFloat(Value);
 }
 
-ULowEntryBitDataEntry* ULowEntryExtendedStandardLibrary::BitDataEntry_CreateFromDouble(const double Value)
+ULowEntryBitDataEntry* ULowEntryExtendedStandardLibrary::BitDataEntry_CreateFromDouble(const float Value)
 {
 	return ULowEntryBitDataEntry::CreateFromDouble(Value);
 }
@@ -3830,7 +3777,7 @@ ULowEntryBitDataEntry* ULowEntryExtendedStandardLibrary::BitDataEntry_CreateFrom
 	return ULowEntryBitDataEntry::CreateFromFloatArray(Value);
 }
 
-ULowEntryBitDataEntry* ULowEntryExtendedStandardLibrary::BitDataEntry_CreateFromDoubleArray(const TArray<double>& Value)
+ULowEntryBitDataEntry* ULowEntryExtendedStandardLibrary::BitDataEntry_CreateFromDoubleArray(const TArray<float>& Value)
 {
 	return ULowEntryBitDataEntry::CreateFromDoubleArray(Value);
 }
@@ -3946,7 +3893,7 @@ void ULowEntryExtendedStandardLibrary::GetMousePosition(bool& Success, int32& X,
 }
 
 
-void ULowEntryExtendedStandardLibrary::SetMousePositionInPercentages(const double X, const double Y)
+void ULowEntryExtendedStandardLibrary::SetMousePositionInPercentages(const float X, const float Y)
 {
 	if (GEngine == nullptr)
 	{
@@ -3966,10 +3913,10 @@ void ULowEntryExtendedStandardLibrary::SetMousePositionInPercentages(const doubl
 	}
 
 	FIntPoint Size = Viewport->GetSizeXY();
-	Viewport->SetMouse(FMath::RoundToInt(Size.X * FMath::Clamp(X, 0.0, 1.0)), FMath::RoundToInt(Size.Y * FMath::Clamp(Y, 0.0, 1.0)));
+	Viewport->SetMouse(FMath::RoundToInt(Size.X * FMath::Clamp(X, 0.0f, 1.0f)), FMath::RoundToInt(Size.Y * FMath::Clamp(Y, 0.0f, 1.0f)));
 }
 
-void ULowEntryExtendedStandardLibrary::GetMousePositionInPercentages(bool& Success, double& X, double& Y)
+void ULowEntryExtendedStandardLibrary::GetMousePositionInPercentages(bool& Success, float& X, float& Y)
 {
 	Success = false;
 	X = 0;
@@ -4010,8 +3957,8 @@ void ULowEntryExtendedStandardLibrary::GetMousePositionInPercentages(bool& Succe
 	}
 
 	Success = true;
-	X = MouseX / static_cast<double>(Size.X);
-	Y = MouseY / static_cast<double>(Size.Y);
+	X = MouseX / static_cast<float>(Size.X);
+	Y = MouseY / static_cast<float>(Size.Y);
 }
 
 
@@ -4179,7 +4126,7 @@ void ULowEntryExtendedStandardLibrary::GetWindowSize(bool& Success, int32& Width
 	Height = Size.Y;
 }
 
-void ULowEntryExtendedStandardLibrary::GetWindowPositionInPercentagesCentered(bool& Success, double& X, double& Y)
+void ULowEntryExtendedStandardLibrary::GetWindowPositionInPercentagesCentered(bool& Success, float& X, float& Y)
 {
 	Success = false;
 	X = 0;
@@ -4211,8 +4158,8 @@ void ULowEntryExtendedStandardLibrary::GetWindowPositionInPercentagesCentered(bo
 	FVector2D Position = Window->GetPositionInScreen();
 	FVector2D WindowSize = Window->GetSizeInScreen();
 
-	double NewScreenX = ((Position.X + (WindowSize.X / 2.0)) - ScreenX) / ScreenWidth;
-	double NewScreenY = ((Position.Y + (WindowSize.Y / 2.0)) - ScreenY) / ScreenHeight;
+	float NewScreenX = ((Position.X + (WindowSize.X / 2.0)) - ScreenX) / ScreenWidth;
+	float NewScreenY = ((Position.Y + (WindowSize.Y / 2.0)) - ScreenY) / ScreenHeight;
 
 	Success = true;
 	X = NewScreenX;
@@ -4264,7 +4211,7 @@ void ULowEntryExtendedStandardLibrary::SetWindowSize(const int32 Width, const in
 	Window->Resize(FVector2D(Width, Height));
 }
 
-void ULowEntryExtendedStandardLibrary::SetWindowPositionInPercentagesCentered(const double X, const double Y)
+void ULowEntryExtendedStandardLibrary::SetWindowPositionInPercentagesCentered(const float X, const float Y)
 {
 	if (GEngine == nullptr)
 	{
@@ -4291,8 +4238,8 @@ void ULowEntryExtendedStandardLibrary::SetWindowPositionInPercentagesCentered(co
 
 	FVector2D WindowSize = Window->GetSizeInScreen();
 
-	double NewScreenX = ScreenX + (ScreenWidth * X) - (WindowSize.X / 2.0);
-	double NewScreenY = ScreenY + (ScreenHeight * Y) - (WindowSize.Y / 2.0);
+	float NewScreenX = ScreenX + (ScreenWidth * X) - (WindowSize.X / 2.0);
+	float NewScreenY = ScreenY + (ScreenHeight * Y) - (WindowSize.Y / 2.0);
 
 	Window->MoveWindowTo(FVector2D(NewScreenX, NewScreenY));
 }
@@ -4546,7 +4493,7 @@ void ULowEntryExtendedStandardLibrary::GetClassWithName(const FString& ClassName
 	}// load class <<
 
 	{// get class >>
-		UClass* FoundClass = FindFirstObject<UClass>(*ClassName);
+		UClass* FoundClass = FindObject<UClass>(ANY_PACKAGE, *ClassName);
 		if (FoundClass != nullptr)
 		{
 			Class_ = FoundClass;
@@ -4556,7 +4503,7 @@ void ULowEntryExtendedStandardLibrary::GetClassWithName(const FString& ClassName
 	}// get class <<
 
 	{// get class through redirector >>
-		UObjectRedirector* RenamedClassRedirector = FindFirstObject<UObjectRedirector>(*ClassName);
+		UObjectRedirector* RenamedClassRedirector = FindObject<UObjectRedirector>(ANY_PACKAGE, *ClassName);
 		if ((RenamedClassRedirector != nullptr) && (RenamedClassRedirector->DestinationObject != nullptr))
 		{
 			UClass* FoundClass = CastChecked<UClass>(RenamedClassRedirector->DestinationObject);

@@ -14,7 +14,6 @@
 
 #include "DelayAction.h"
 #include "Engine/LatentActionManager.h"
-#include "StructUtils/InstancedStruct.h"
 
 #include "FLowEntryRegexMatch.h"
 
@@ -49,7 +48,6 @@ class ULowEntryLatentActionInteger;
 class ULowEntryLatentActionNone;
 class ULowEntryLatentActionObject;
 class ULowEntryLatentActionString;
-class ULowEntryLatentActionStruct;
 
 class ULowEntryParsedHashcash;
 
@@ -70,8 +68,6 @@ class ULowEntryExecutionQueue;
 
 
 DECLARE_DYNAMIC_DELEGATE_ThreeParams(FDelegateULowEntryExtendedStandardLibraryCompareObjects, UObject*, ObjectA, UObject*, ObjectB, bool&, Result);
-
-DECLARE_DYNAMIC_DELEGATE_ThreeParams(FDelegateULowEntryExtendedStandardLibraryCompareStructs, const FInstancedStruct&, StructA, const FInstancedStruct&, StructB, bool&, Result);
 
 
 UCLASS()
@@ -234,7 +230,7 @@ public:
 	* Currently only works on Android devices.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Battery", Meta = (DisplayName = "Get Battery Temperature", Keywords = "degrees android"))
-	static void GetBatteryTemperature(double& Celsius, bool& Success);
+	static void GetBatteryTemperature(float& Celsius, bool& Success);
 
 
 	/**
@@ -245,7 +241,7 @@ public:
 	* Note: This blueprint is not used to retrieve or change the sound volume in-game, you will have to use Sound Classes for that.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Other", Meta = (DisplayName = "Get System Volume (Percentages)", Keywords = "sound audio android current system"))
-	static void GetCurrentVolumePercentage(double& Percentage, bool& Success);
+	static void GetCurrentVolumePercentage(float& Percentage, bool& Success);
 
 
 	/**
@@ -384,25 +380,25 @@ public:
 	* Sets the volume of a Sound Class.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Sound Class", Meta = (DisplayName = "Set Volume"))
-	static void SoundClass_SetVolume(USoundClass* SoundClass, const double Volume);
+	static void SoundClass_SetVolume(USoundClass* SoundClass, const float Volume);
 
 	/**
 	* Returns the volume of a Sound Class.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Sound Class", Meta = (DisplayName = "Get Volume"))
-	static double SoundClass_GetVolume(USoundClass* SoundClass);
+	static float SoundClass_GetVolume(USoundClass* SoundClass);
 
 	/**
 	* Sets the pitch of a Sound Class.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Sound Class", Meta = (DisplayName = "Set Pitch"))
-	static void SoundClass_SetPitch(USoundClass* SoundClass, const double Pitch);
+	static void SoundClass_SetPitch(USoundClass* SoundClass, const float Pitch);
 
 	/**
 	* Returns the pitch of a Sound Class.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Sound Class", Meta = (DisplayName = "Get Pitch"))
-	static double SoundClass_GetPitch(USoundClass* SoundClass);
+	static float SoundClass_GetPitch(USoundClass* SoundClass);
 
 
 	/**
@@ -440,13 +436,6 @@ public:
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Latent Action|String", Meta = (DisplayName = "Create Latent Action (String)", Keywords = "make instance"))
 	static void LatentAction_Create_String(ULowEntryLatentActionString*& LatentAction);
-
-	/**
-	* Creates a new latent action.
-	*/
-	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Latent Action|Struct", Meta = (DisplayName = "Create Latent Action (Struct)", Keywords = "make instance"))
-	static void LatentAction_Create_Struct(ULowEntryLatentActionStruct*& LatentAction);
-
 
 	/**
 	* Returns true if the two arrays contain the same data.
@@ -681,8 +670,10 @@ public:
 
 	/**
 	* Converts a double into a Byte Array (8 bytes).
+	*
+	* Not blueprint-exposed: UE 4.27 blueprints have no 64-bit float type.
+	* Use Double Bytes To Bytes for blueprint access.
 	*/
-	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Encoding|To Bytes", Meta = (DisplayName = "Double To Bytes", Keywords = "byte array double"))
 	static TArray<uint8> DoubleToBytes(const double Value);
 
 	/**
@@ -691,23 +682,25 @@ public:
 	* If there are more than 8 bytes given, it will only convert the first 8 bytes to a double.
 	* If there are less than 8 bytes given, it will prefix the bytes with 0 value bytes (so 01010101 01010101 01010101 turns into 00000000 00000000 00000000 00000000 00000000 01010101 01010101 01010101).
 	* If there are no bytes given, it will return 0.
+	*
+	* Not blueprint-exposed: UE 4.27 blueprints have no 64-bit float type.
+	* Use Bytes To Double Bytes for blueprint access.
 	*/
-	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Encoding|From Bytes", Meta = (DisplayName = "Bytes To Double", Keywords = "byte array double", AdvancedDisplay = "1"))
 	static double BytesToDouble(const TArray<uint8>& ByteArray, int32 Index = 0, int32 Length = 0x7FFFFFFF);
 
 
 	/**
 	* Converts a Byte Array into a double (bytes).
 	*
-	* If there are more than 8 bytes given, it will only convert the first 8 bytes to a double.
+	* If there are more than 8 bytes given, it will only convert the first 8 bytes to a float.
 	* If there are less than 8 bytes given, it will prefix the bytes with 0 value bytes (so 01010101 01010101 01010101 turns into 00000000 00000000 00000000 00000000 00000000 01010101 01010101 01010101).
 	* If there are no bytes given, it will return 0.
 	*/
-	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Encoding|From Bytes", Meta = (DisplayName = "Bytes To Double (bytes)", Keywords = "byte array double", AdvancedDisplay = "1"))
+	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Encoding|From Bytes", Meta = (DisplayName = "Bytes To Double (bytes)", Keywords = "byte array float", AdvancedDisplay = "1"))
 	static ULowEntryDouble* BytesToDoubleBytes(const TArray<uint8>& ByteArray, int32 Index = 0, int32 Length = 0x7FFFFFFF);
 
 	/**
-	* Parses a string into a double.
+	* Parses a string into a float.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Parse String Into Double (bytes)"))
 	static ULowEntryDouble* ParseStringIntoDoubleBytes(const FString& String);
@@ -1058,26 +1051,26 @@ public:
 	* Returns the FOV of the given SceneCapture2D's SceneCaptureComponent2D.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Other", Meta = (DisplayName = "Get FOV (SceneCapture2D)"))
-	static void SceneCapture2D_GetFov(ASceneCapture2D* SceneCapture2D, double& Fov);
+	static void SceneCapture2D_GetFov(ASceneCapture2D* SceneCapture2D, float& Fov);
 
 	/**
 	* Sets the FOV of the given SceneCapture2D's SceneCaptureComponent2D.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Other", Meta = (DisplayName = "Set FOV (SceneCapture2D)"))
-	static void SceneCapture2D_SetFov(ASceneCapture2D* SceneCapture2D, const double Fov);
+	static void SceneCapture2D_SetFov(ASceneCapture2D* SceneCapture2D, const float Fov);
 
 
 	/**
 	* Returns the FOV of the given SceneCaptureComponent2D.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Other", Meta = (DisplayName = "Get FOV (SceneCaptureComponent2D)"))
-	static void SceneCaptureComponent2D_GetFov(USceneCaptureComponent2D* SceneCaptureComponent2D, double& Fov);
+	static void SceneCaptureComponent2D_GetFov(USceneCaptureComponent2D* SceneCaptureComponent2D, float& Fov);
 
 	/**
 	* Sets the FOV of the given SceneCaptureComponent2D.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Other", Meta = (DisplayName = "Set FOV (SceneCaptureComponent2D)"))
-	static void SceneCaptureComponent2D_SetFov(USceneCaptureComponent2D* SceneCaptureComponent2D, const double Fov);
+	static void SceneCaptureComponent2D_SetFov(USceneCaptureComponent2D* SceneCaptureComponent2D, const float Fov);
 
 
 	/**
@@ -1329,25 +1322,25 @@ public:
 	* Returns true if A is less than B (A < B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Integer < Float", CompactNodeTitle = "<"))
-	static bool LessIntegerFloat(const int32 A, const double B);
+	static bool LessIntegerFloat(const int32 A, const float B);
 
 	/**
 	* Returns true if A is greater than B (A > B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Integer > Float", CompactNodeTitle = ">"))
-	static bool GreaterIntegerFloat(const int32 A, const double B);
+	static bool GreaterIntegerFloat(const int32 A, const float B);
 
 	/**
 	* Returns true if A is less than or equal to B (A <= B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Integer <= Float", CompactNodeTitle = "<="))
-	static bool LessEqualIntegerFloat(const int32 A, const double B);
+	static bool LessEqualIntegerFloat(const int32 A, const float B);
 
 	/**
 	* Returns true if A is greater than or equal to B (A >= B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Integer >= Float", CompactNodeTitle = ">="))
-	static bool GreaterEqualIntegerFloat(const int32 A, const double B);
+	static bool GreaterEqualIntegerFloat(const int32 A, const float B);
 
 
 	/**
@@ -1379,50 +1372,50 @@ public:
 	* Returns true if A is less than B (A < B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Float < Integer", CompactNodeTitle = "<"))
-	static bool LessFloatInteger(const double A, const int32 B);
+	static bool LessFloatInteger(const float A, const int32 B);
 
 	/**
 	* Returns true if A is greater than B (A > B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Float > Integer", CompactNodeTitle = ">"))
-	static bool GreaterFloatInteger(const double A, const int32 B);
+	static bool GreaterFloatInteger(const float A, const int32 B);
 
 	/**
 	* Returns true if A is less than or equal to B (A <= B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Float <= Integer", CompactNodeTitle = "<="))
-	static bool LessEqualFloatInteger(const double A, const int32 B);
+	static bool LessEqualFloatInteger(const float A, const int32 B);
 
 	/**
 	* Returns true if A is greater than or equal to B (A >= B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Float >= Integer", CompactNodeTitle = ">="))
-	static bool GreaterEqualFloatInteger(const double A, const int32 B);
+	static bool GreaterEqualFloatInteger(const float A, const int32 B);
 
 
 	/**
 	* Returns true if A is less than B (A < B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Float < Byte", CompactNodeTitle = "<"))
-	static bool LessFloatByte(const double A, const uint8 B);
+	static bool LessFloatByte(const float A, const uint8 B);
 
 	/**
 	* Returns true if A is greater than B (A > B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Float > Byte", CompactNodeTitle = ">"))
-	static bool GreaterFloatByte(const double A, const uint8 B);
+	static bool GreaterFloatByte(const float A, const uint8 B);
 
 	/**
 	* Returns true if A is less than or equal to B (A <= B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Float <= Byte", CompactNodeTitle = "<="))
-	static bool LessEqualFloatByte(const double A, const uint8 B);
+	static bool LessEqualFloatByte(const float A, const uint8 B);
 
 	/**
 	* Returns true if A is greater than or equal to B (A >= B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Float >= Byte", CompactNodeTitle = ">="))
-	static bool GreaterEqualFloatByte(const double A, const uint8 B);
+	static bool GreaterEqualFloatByte(const float A, const uint8 B);
 
 
 	/**
@@ -1454,44 +1447,44 @@ public:
 	* Returns true if A is less than B (A < B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Byte < Float", CompactNodeTitle = "<"))
-	static bool LessByteFloat(const uint8 A, const double B);
+	static bool LessByteFloat(const uint8 A, const float B);
 
 	/**
 	* Returns true if A is greater than B (A > B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Byte > Float", CompactNodeTitle = ">"))
-	static bool GreaterByteFloat(const uint8 A, const double B);
+	static bool GreaterByteFloat(const uint8 A, const float B);
 
 	/**
 	* Returns true if A is less than or equal to B (A <= B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Byte <= Float", CompactNodeTitle = "<="))
-	static bool LessEqualByteFloat(const uint8 A, const double B);
+	static bool LessEqualByteFloat(const uint8 A, const float B);
 
 	/**
 	* Returns true if A is greater than or equal to B (A >= B)
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Compare", Meta = (DeprecatedFunction, DeprecationMessage = "Use the new built-in compare blueprint instead.", DisplayName = "Byte >= Float", CompactNodeTitle = ">="))
-	static bool GreaterEqualByteFloat(const uint8 A, const double B);
+	static bool GreaterEqualByteFloat(const uint8 A, const float B);
 
 
 	/**
 	* Rounds to the given Decimals.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Math", Meta = (DisplayName = "Round (With Decimals)"))
-	static double RoundDecimals(double Number, int32 Decimals);
+	static float RoundDecimals(float Number, int32 Decimals);
 
 	/**
 	* Ceil to the given Decimals.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Math", Meta = (DisplayName = "Ceil (With Decimals)"))
-	static double CeilDecimals(double Number, int32 Decimals);
+	static float CeilDecimals(float Number, int32 Decimals);
 
 	/**
 	* Floor to the given Decimals.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Math", Meta = (DisplayName = "Floor (With Decimals)"))
-	static double FloorDecimals(double Number, int32 Decimals);
+	static float FloorDecimals(float Number, int32 Decimals);
 
 
 	/**
@@ -1629,13 +1622,13 @@ public:
 	* Sorts a copy of the given array.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Array", Meta = (DisplayName = "Sort (Double Array) (Copy)", Keywords = "float"))
-	static TArray<double> SortDoubleArray(const TArray<double>& DoubleArray, const bool Reversed = false);
+	static TArray<float> SortDoubleArray(const TArray<float>& DoubleArray, const bool Reversed = false);
 
 	/**
 	* Sorts the given array.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Array", Meta = (DisplayName = "Sort (Double Array)", Keywords = "float"))
-	static void SortDoubleArrayDirectly(UPARAM(ref) TArray<double>& DoubleArray, const bool Reversed = false);
+	static void SortDoubleArrayDirectly(UPARAM(ref) TArray<float>& DoubleArray, const bool Reversed = false);
 
 
 	/**
@@ -1703,31 +1696,6 @@ public:
 
 
 	/**
-	* Sorts a copy of the given array.
-	* 
-	* To create the Comparator, do this:
-	*  - create a function that has 2 input parameters (InstancedStruct and InstancedStruct) and 1 output parameter (Boolean)
-	*  - it is important that the parameters have the following names: StructA, StructB and Return
-	*  - in that function, return true if StructA is smaller than StructB, return false otherwise
-	*  - then, when using the Sort Struct Array blueprint, use the Create Event blueprint and set its value as the function created earlier
-	*/
-	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Utilities|Array", Meta = (DisplayName = "Sort (Struct Array) (Copy)"))
-	static TArray<FInstancedStruct> SortStructArray(const TArray<FInstancedStruct>& StructArray, FDelegateULowEntryExtendedStandardLibraryCompareStructs Comparator, const bool Reversed = false);
-
-	/**
-	* Sorts the given array.
-	*
-	* To create the Comparator, do this:
-	*  - create a function that has 2 input parameters (Object and Object) and 1 output parameter (Boolean)
-	*  - it is important that the parameters have the following names: StructA, StructB and Return
-	*  - in that function, return true if StructA is smaller than StructB, return false otherwise
-	*  - then, when using the Sort Struct Array blueprint, use the Create Event blueprint and set its value as the function created earlier
-	*/
-	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Array", Meta = (DisplayName = "Sort (Struct Array)"))
-	static void SortStructArrayDirectly(UPARAM(ref) TArray<FInstancedStruct>& StructArray, FDelegateULowEntryExtendedStandardLibraryCompareStructs Comparator, const bool Reversed = false);
-
-
-	/**
 	* Perform a latent action with a random delay (specified in seconds).  Calling again while it is counting down will be ignored.
 	*
 	* @param WorldContextObject	World context.
@@ -1736,7 +1704,7 @@ public:
 	* @param LatentInfo 	The latent action.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Delay", meta = (DeprecatedFunction, DeprecationMessage = "Use a [Delay] with a [Random Float In Range] instead.", Latent, WorldContext = "WorldContextObject", LatentInfo = "LatentInfo", MinDuration = "0.2", MaxDuration = "0.5"))
-	static void RandomDelay(UObject* WorldContextObject, double MinDuration, double MaxDuration, FLatentActionInfo LatentInfo);
+	static void RandomDelay(UObject* WorldContextObject, float MinDuration, float MaxDuration, FLatentActionInfo LatentInfo);
 
 	/**
 	* Perform a latent action with a retriggerable random delay (specified in seconds).  Calling again while it is counting down will reset the countdown to a new random Duration.
@@ -1747,7 +1715,7 @@ public:
 	* @param LatentInfo 	The latent action.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Delay", meta = (DeprecatedFunction, DeprecationMessage = "Use a [Retriggerable Delay] with a [Random Float In Range] instead.", Latent, WorldContext = "WorldContextObject", LatentInfo = "LatentInfo", MinDuration = "0.2", MaxDuration = "0.5"))
-	static void RetriggerableRandomDelay(UObject* WorldContextObject, double MinDuration, double MaxDuration, FLatentActionInfo LatentInfo);
+	static void RetriggerableRandomDelay(UObject* WorldContextObject, float MinDuration, float MaxDuration, FLatentActionInfo LatentInfo);
 
 
 	/**
@@ -1897,7 +1865,7 @@ public:
 	* Ticks for x times, with x seconds interval between each tick.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Other", meta = (Latent, WorldContext = "WorldContextObject", LatentInfo = "LatentInfo", DisplayName = "Tick (Seconds Interval)", Keywords = "loop timer loop delay"))
-	static void TickSeconds(UObject* WorldContextObject, FLatentActionInfo LatentInfo, const int32 Ticks, const double SecondsInterval, int32& Tick);
+	static void TickSeconds(UObject* WorldContextObject, FLatentActionInfo LatentInfo, const int32 Ticks, const float SecondsInterval, int32& Tick);
 
 
 	/**
@@ -1994,10 +1962,10 @@ public:
 	static ULowEntryByteDataEntry* ByteDataEntry_CreateFromFloat(const float Value);
 
 	/**
-	* Creates a new Byte Data Entry with the value of a double.
+	* Creates a new Byte Data Entry with the value of a float.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Byte Data|Entry", Meta = (DisplayName = "Double"))
-	static ULowEntryByteDataEntry* ByteDataEntry_CreateFromDouble(const double Value);
+	static ULowEntryByteDataEntry* ByteDataEntry_CreateFromDouble(const float Value);
 
 	/**
 	* Creates a new Byte Data Entry with the value of a double (bytes).
@@ -2081,10 +2049,10 @@ public:
 	static ULowEntryByteDataEntry* ByteDataEntry_CreateFromFloatArray(const TArray<float>& Value);
 
 	/**
-	* Creates a new Byte Data Entry with the value of a double array.
+	* Creates a new Byte Data Entry with the value of a float array.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Byte Data|Entry", Meta = (DisplayName = "Double Array"))
-	static ULowEntryByteDataEntry* ByteDataEntry_CreateFromDoubleArray(const TArray<double>& Value);
+	static ULowEntryByteDataEntry* ByteDataEntry_CreateFromDoubleArray(const TArray<float>& Value);
 
 	/**
 	* Creates a new Byte Data Entry with the value of a double (bytes) array.
@@ -2268,10 +2236,10 @@ public:
 	static ULowEntryBitDataEntry* BitDataEntry_CreateFromFloat(const float Value);
 
 	/**
-	* Creates a new Bit Data Entry with the value of a double.
+	* Creates a new Bit Data Entry with the value of a float.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Bit Data|Entry", Meta = (DisplayName = "Double"))
-	static ULowEntryBitDataEntry* BitDataEntry_CreateFromDouble(const double Value);
+	static ULowEntryBitDataEntry* BitDataEntry_CreateFromDouble(const float Value);
 
 	/**
 	* Creates a new Bit Data Entry with the value of a double (bytes).
@@ -2405,10 +2373,10 @@ public:
 	static ULowEntryBitDataEntry* BitDataEntry_CreateFromFloatArray(const TArray<float>& Value);
 
 	/**
-	* Creates a new Bit Data Entry with the value of a double array.
+	* Creates a new Bit Data Entry with the value of a float array.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Bit Data|Entry", Meta = (DisplayName = "Double Array"))
-	static ULowEntryBitDataEntry* BitDataEntry_CreateFromDoubleArray(const TArray<double>& Value);
+	static ULowEntryBitDataEntry* BitDataEntry_CreateFromDoubleArray(const TArray<float>& Value);
 
 	/**
 	* Creates a new Bit Data Entry with the value of a double (bytes) array.
@@ -2443,13 +2411,13 @@ public:
 	static ULowEntryLong* Long_Create(const TArray<uint8>& ByteArray, int32 Index = 0, int32 Length = 0x7FFFFFFF);
 
 	/**
-	* Creates a new double (bytes), a double is always 8 bytes.
+	* Creates a new double (bytes), a float is always 8 bytes.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Create Double (bytes) (Value of 0)"))
 	static ULowEntryDouble* Double_CreateZero();
 
 	/**
-	* Creates a new double (bytes), a double is always 8 bytes (give less bytes and it will pad with 0, give more bytes and it will only take the first 8).
+	* Creates a new double (bytes), a float is always 8 bytes (give less bytes and it will pad with 0, give more bytes and it will only take the first 8).
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Create Double (bytes)", AdvancedDisplay = "1"))
 	static ULowEntryDouble* Double_Create(const TArray<uint8>& ByteArray, int32 Index = 0, int32 Length = 0x7FFFFFFF);
@@ -2481,7 +2449,7 @@ public:
 	* Y:  0.0 is top,  1.0 is bottom
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Mouse", Meta = (DisplayName = "Set Mouse Position (Percentages)"))
-	static void SetMousePositionInPercentages(const double X, const double Y);
+	static void SetMousePositionInPercentages(const float X, const float Y);
 
 	/**
 	* Returns the mouse position (relative to the viewport) in percentages, from 0.0 to 1.0.
@@ -2496,7 +2464,7 @@ public:
 	*  - the mouse is outside of the viewport
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Mouse", Meta = (DisplayName = "Get Mouse Position (Percentages)"))
-	static void GetMousePositionInPercentages(bool& Success, double& X, double& Y);
+	static void GetMousePositionInPercentages(bool& Success, float& X, float& Y);
 
 
 	/**
@@ -2563,7 +2531,7 @@ public:
 	*  - GameViewportClient's Window is null
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Window", Meta = (DisplayName = "Get Window Position (Percentages)"))
-	static void GetWindowPositionInPercentagesCentered(bool& Success, double& X, double& Y);
+	static void GetWindowPositionInPercentagesCentered(bool& Success, float& X, float& Y);
 
 
 	/**
@@ -2584,7 +2552,7 @@ public:
 	* This will take the window size in account, meaning that X=0.5 and Y=0.5 will cause the window to be centered in the primary screen work area.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Utilities|Window", Meta = (DisplayName = "Set Window Position (Percentages)"))
-	static void SetWindowPositionInPercentagesCentered(const double X, const double Y);
+	static void SetWindowPositionInPercentagesCentered(const float X, const float Y);
 
 
 	/**

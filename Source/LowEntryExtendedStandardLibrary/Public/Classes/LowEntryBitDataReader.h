@@ -175,10 +175,11 @@ public:
 	float GetFloat();
 
 	/**
-	* Gets a double.
+	* Gets a double. Blueprint passes a 32-bit float in UE 4.27.
+	* Use the Double (bytes) nodes for full 64-bit precision.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Bit Data|Reader", Meta = (DisplayName = "Get Double"))
-	double GetDouble();
+	float GetDouble();
 
 	/**
 	* Gets a double (bytes).
@@ -286,13 +287,14 @@ public:
 	TArray<float> GetFloatArray();
 
 	/**
-	* Gets a double array.
+	* Gets a double array (8 bytes per entry). Blueprint passes 32-bit floats in UE 4.27.
+	* Use the Double (bytes) array nodes for full 64-bit precision.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Bit Data|Reader", Meta = (DisplayName = "Get Double Array"))
-	TArray<double> GetDoubleArray();
+	TArray<float> GetDoubleArray();
 
 	/**
-	* Gets a double (byte) array.
+	* Gets a float (byte) array.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Bit Data|Reader", Meta = (DisplayName = "Get Double (bytes) Array"))
 	TArray<ULowEntryDouble*> GetDoubleBytesArray();

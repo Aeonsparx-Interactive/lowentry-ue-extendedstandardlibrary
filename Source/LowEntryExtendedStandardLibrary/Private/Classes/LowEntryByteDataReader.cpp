@@ -239,14 +239,14 @@ float ULowEntryByteDataReader::GetFloat()
 	return ULowEntryExtendedStandardLibrary::BytesToFloat(Bytes, Pos, 4);
 }
 
-double ULowEntryByteDataReader::GetDouble()
+float ULowEntryByteDataReader::GetDouble()
 {
 	int32 Pos = GetAndIncreasePosition(8);
 	if (Bytes.Num() <= Pos)
 	{
 		return 0;
 	}
-	return ULowEntryExtendedStandardLibrary::BytesToDouble(Bytes, Pos, 8);
+	return static_cast<float>(ULowEntryExtendedStandardLibrary::BytesToDouble(Bytes, Pos, 8));
 }
 
 ULowEntryDouble* ULowEntryByteDataReader::GetDoubleBytes()
@@ -419,15 +419,15 @@ TArray<float> ULowEntryByteDataReader::GetFloatArray()
 	return Array;
 }
 
-TArray<double> ULowEntryByteDataReader::GetDoubleArray()
+TArray<float> ULowEntryByteDataReader::GetDoubleArray()
 {
 	int32 Length = GetUinteger();
 	Length = FMath::Min(Length, MaxElementsRemaining(8));
 	if (Length <= 0)
 	{
-		return TArray<double>();
+		return TArray<float>();
 	}
-	TArray<double> Array;
+	TArray<float> Array;
 	Array.SetNum(Length);
 	for (int32 i = 0; i < Length; i++)
 	{

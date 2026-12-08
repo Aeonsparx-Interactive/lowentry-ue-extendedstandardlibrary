@@ -162,10 +162,11 @@ public:
 	void AddFloat(const float Value);
 
 	/**
-	* Adds a double.
+	* Adds a double (8 bytes). Blueprint passes a 32-bit float in UE 4.27.
+	* Use the Double (bytes) nodes for full 64-bit precision.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Bit Data|Writer", Meta = (DisplayName = "Add Double"))
-	void AddDouble(const double Value);
+	void AddDouble(const float Value);
 
 	/**
 	* Adds a double (bytes).
@@ -297,10 +298,11 @@ public:
 	void AddFloatArray(const TArray<float>& Value);
 
 	/**
-	* Adds a double array.
+	* Adds a double array (8 bytes per entry). Blueprint passes 32-bit floats in UE 4.27.
+	* Use the Double (bytes) array nodes for full 64-bit precision.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Bit Data|Writer", Meta = (DisplayName = "Add Double Array"))
-	void AddDoubleArray(const TArray<double>& Value);
+	void AddDoubleArray(const TArray<float>& Value);
 
 	/**
 	* Adds a double (bytes) array.

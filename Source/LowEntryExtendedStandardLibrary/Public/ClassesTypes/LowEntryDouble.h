@@ -42,14 +42,18 @@ public:
 
 	/**
 	* Returns the value.
+	*
+	* Not blueprint-exposed: UE 4.27 blueprints have no 64-bit float type.
+	* Use the Double (bytes) nodes to keep full 8-byte precision.
 	*/
-	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Get Value", Keywords = "double float"))
 	double GetDouble();
 
 	/**
 	* Sets the value.
+	*
+	* Not blueprint-exposed: UE 4.27 blueprints have no 64-bit float type.
+	* Use the Double (bytes) nodes to keep full 8-byte precision.
 	*/
-	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Set Value", Keywords = "double float"))
 	void SetDouble(const double Value);
 
 
@@ -76,32 +80,32 @@ public:
 	* Add a float to this double.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Add (Float)"))
-	void Float_Add(const double Value);
+	void Float_Add(const float Value);
 
 	/**
 	* Subtracts a float from this double.
 	*/
 	UFUNCTION(BlueprintCallable, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Subtract (Float)"))
-	void Float_Subtract(const double Value);
+	void Float_Subtract(const float Value);
 
 
 	/**
 	* Returns true if the double is equal to the given integer.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Equals (Float)"))
-	bool Float_Equals(const double Value);
+	bool Float_Equals(const float Value);
 
 	/**
 	* Returns true if the double is greater than the given float.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Greater Than (Float)"))
-	bool Float_GreaterThan(const double Value);
+	bool Float_GreaterThan(const float Value);
 
 	/**
 	* Returns true if the double is less than the given float.
 	*/
 	UFUNCTION(BlueprintPure, Category = "Low Entry|Extended Standard Library|Types|Double (bytes)", Meta = (DisplayName = "Less Than (Float)"))
-	bool Float_LessThan(const double Value);
+	bool Float_LessThan(const float Value);
 
 	/**
 	* Returns true if the double is greater than the given integer.

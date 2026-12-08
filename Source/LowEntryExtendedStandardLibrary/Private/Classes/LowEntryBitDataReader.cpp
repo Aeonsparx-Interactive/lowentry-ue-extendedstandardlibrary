@@ -646,10 +646,10 @@ float ULowEntryBitDataReader::GetFloat()
 	return *reinterpret_cast<float*>(&IntValue);
 }
 
-double ULowEntryBitDataReader::GetDouble()
+float ULowEntryBitDataReader::GetDouble()
 {
 	int64 LongValue = GetLong();
-	return *reinterpret_cast<double*>(&LongValue);
+	return static_cast<float>(*reinterpret_cast<double*>(&LongValue));
 }
 
 ULowEntryDouble* ULowEntryBitDataReader::GetDoubleBytes()
@@ -989,15 +989,15 @@ TArray<float> ULowEntryBitDataReader::GetFloatArray()
 	return Array;
 }
 
-TArray<double> ULowEntryBitDataReader::GetDoubleArray()
+TArray<float> ULowEntryBitDataReader::GetDoubleArray()
 {
 	int32 Length = GetUinteger();
 	Length = FMath::Min(Length, MaxElementsRemaining(8));
 	if (Length <= 0)
 	{
-		return TArray<double>();
+		return TArray<float>();
 	}
-	TArray<double> Array;
+	TArray<float> Array;
 	Array.SetNum(Length);
 	for (int32 i = 0; i < Length; i++)
 	{

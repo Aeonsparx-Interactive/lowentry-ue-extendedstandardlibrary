@@ -7,7 +7,6 @@ public class LowEntryExtendedStandardLibrary : ModuleRules
 {
 	public LowEntryExtendedStandardLibrary(ReadOnlyTargetRules Target) : base(Target)
 	{
-		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
 		PCHUsage = PCHUsageMode.NoPCHs;
 		bUseUnity = false;
 

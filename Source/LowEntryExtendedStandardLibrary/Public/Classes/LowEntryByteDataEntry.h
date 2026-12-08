@@ -25,7 +25,7 @@ public:
 	static ULowEntryByteDataEntry* CreateFromLongBytes(ULowEntryLong* Value);
 
 	static ULowEntryByteDataEntry* CreateFromFloat(const float Value);
-	static ULowEntryByteDataEntry* CreateFromDouble(const double Value);
+	static ULowEntryByteDataEntry* CreateFromDouble(const float Value);
 	static ULowEntryByteDataEntry* CreateFromDoubleBytes(ULowEntryDouble* Value);
 
 	static ULowEntryByteDataEntry* CreateFromBoolean(const bool Value);
@@ -41,7 +41,7 @@ public:
 	static ULowEntryByteDataEntry* CreateFromLongBytesArray(const TArray<ULowEntryLong*>& Value);
 
 	static ULowEntryByteDataEntry* CreateFromFloatArray(const TArray<float>& Value);
-	static ULowEntryByteDataEntry* CreateFromDoubleArray(const TArray<double>& Value);
+	static ULowEntryByteDataEntry* CreateFromDoubleArray(const TArray<float>& Value);
 	static ULowEntryByteDataEntry* CreateFromDoubleBytesArray(const TArray<ULowEntryDouble*>& Value);
 
 	static ULowEntryByteDataEntry* CreateFromBooleanArray(const TArray<bool>& Value);
@@ -65,7 +65,7 @@ public:
 	UPROPERTY()
 	float FloatValue;
 	UPROPERTY()
-	double DoubleValue;
+	float DoubleValue;
 	UPROPERTY()
 	ULowEntryDouble* DoubleBytesValue = nullptr;
 
@@ -87,7 +87,7 @@ public:
 	UPROPERTY()
 	TArray<float> FloatArrayValue;
 	UPROPERTY()
-	TArray<double> DoubleArrayValue;
+	TArray<float> DoubleArrayValue;
 	UPROPERTY()
 	TArray<ULowEntryDouble*> DoubleBytesArrayValue;
 
@@ -132,8 +132,8 @@ public:
 	float GetFloat();
 
 	bool IsDouble();
-	void SetDouble(const double Value);
-	double GetDouble();
+	void SetDouble(const float Value);
+	float GetDouble();
 
 	bool IsDoubleBytes();
 	void SetDoubleBytes(ULowEntryDouble* Value);
@@ -183,8 +183,8 @@ public:
 	TArray<float> GetFloatArray();
 
 	bool IsDoubleArray();
-	void SetDoubleArray(const TArray<double>& Value);
-	TArray<double> GetDoubleArray();
+	void SetDoubleArray(const TArray<float>& Value);
+	TArray<float> GetDoubleArray();
 
 	bool IsDoubleBytesArray();
 	void SetDoubleBytesArray(const TArray<ULowEntryDouble*>& Value);

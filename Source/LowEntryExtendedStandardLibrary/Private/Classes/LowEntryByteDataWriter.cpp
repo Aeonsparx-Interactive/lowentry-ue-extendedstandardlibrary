@@ -254,7 +254,7 @@ void ULowEntryByteDataWriter::AddFloat(const float Value)
 {
 	AddRawBytes(ULowEntryExtendedStandardLibrary::FloatToBytes(Value));
 }
-void ULowEntryByteDataWriter::AddDouble(const double Value)
+void ULowEntryByteDataWriter::AddDouble(const float Value)
 {
 	AddRawBytes(ULowEntryExtendedStandardLibrary::DoubleToBytes(Value));
 }
@@ -395,7 +395,7 @@ void ULowEntryByteDataWriter::AddFloatArray(const TArray<float>& Value)
 		AddFloat(V);
 	}
 }
-void ULowEntryByteDataWriter::AddDoubleArray(const TArray<double>& Value)
+void ULowEntryByteDataWriter::AddDoubleArray(const TArray<float>& Value)
 {
 	int64 Size = Value.Num();
 	if ((Size <= 0) || (Size > 0x7fffffff))
@@ -404,7 +404,7 @@ void ULowEntryByteDataWriter::AddDoubleArray(const TArray<double>& Value)
 		return;
 	}
 	AddUinteger(Size);
-	for (double V : Value)
+	for (float V : Value)
 	{
 		AddDouble(V);
 	}

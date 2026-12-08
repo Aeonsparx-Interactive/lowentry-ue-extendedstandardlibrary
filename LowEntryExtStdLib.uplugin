@@ -3,7 +3,6 @@
   "FriendlyName": "Low Entry - Extended Standard Library",
   "Version": 98,
   "VersionName": "5.8.0 r0",
-  "EngineVersion": "5.8.0",
   "CreatedBy": "Low Entry",
   "CreatedByURL": "https://lowentry.com",
   "MarketplaceURL": "com.epicgames.launcher://ue/marketplace/content/846c2ad08f164f45b0335ecebf85361e",
@@ -15,13 +14,13 @@
       "Name": "LowEntryExtendedStandardLibrary",
       "Type": "Runtime",
       "LoadingPhase": "PreDefault",
-      "PlatformDenyList": []
+      "BlacklistPlatforms": []
     },
     {
       "Name": "LowEntryExtendedStandardLibraryEditor",
       "Type": "UncookedOnly",
       "LoadingPhase": "Default",
-      "PlatformDenyList": []
+      "BlacklistPlatforms": []
     }
   ],
   "CanContainContent": true

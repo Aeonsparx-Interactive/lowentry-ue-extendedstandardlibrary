@@ -36,7 +36,7 @@ class UK2Node_LowEntry_MakeContainer : public UK2Node, public IK2Node_AddPinInte
 	int32 NumInputs;
 
 public:
-	LOWENTRYEXTENDEDSTANDARDLIBRARYEDITOR_API virtual void RemoveInputPin(UEdGraphPin* Pin) override;
+	LOWENTRYEXTENDEDSTANDARDLIBRARYEDITOR_API virtual void RemoveInputPin(UEdGraphPin* Pin);
 
 	LOWENTRYEXTENDEDSTANDARDLIBRARYEDITOR_API UEdGraphPin* GetOutputPin() const;
 

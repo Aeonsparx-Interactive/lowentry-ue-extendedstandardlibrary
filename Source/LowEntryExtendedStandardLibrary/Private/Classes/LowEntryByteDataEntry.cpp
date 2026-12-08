@@ -61,7 +61,7 @@ ULowEntryByteDataEntry* ULowEntryByteDataEntry::CreateFromFloat(const float Valu
 	Instance->SetFloat(Value);
 	return Instance;
 }
-ULowEntryByteDataEntry* ULowEntryByteDataEntry::CreateFromDouble(const double Value)
+ULowEntryByteDataEntry* ULowEntryByteDataEntry::CreateFromDouble(const float Value)
 {
 	ULowEntryByteDataEntry* Instance = NewObject<ULowEntryByteDataEntry>();
 	Instance->SetDouble(Value);
@@ -137,7 +137,7 @@ ULowEntryByteDataEntry* ULowEntryByteDataEntry::CreateFromFloatArray(const TArra
 	Instance->SetFloatArray(Value);
 	return Instance;
 }
-ULowEntryByteDataEntry* ULowEntryByteDataEntry::CreateFromDoubleArray(const TArray<double>& Value)
+ULowEntryByteDataEntry* ULowEntryByteDataEntry::CreateFromDoubleArray(const TArray<float>& Value)
 {
 	ULowEntryByteDataEntry* Instance = NewObject<ULowEntryByteDataEntry>();
 	Instance->SetDoubleArray(Value);
@@ -281,12 +281,12 @@ bool ULowEntryByteDataEntry::IsDouble()
 {
 	return (Type == 16);
 }
-void ULowEntryByteDataEntry::SetDouble(const double Value)
+void ULowEntryByteDataEntry::SetDouble(const float Value)
 {
 	Type = 16;
 	DoubleValue = Value;
 }
-double ULowEntryByteDataEntry::GetDouble()
+float ULowEntryByteDataEntry::GetDouble()
 {
 	return DoubleValue;
 }
@@ -452,12 +452,12 @@ bool ULowEntryByteDataEntry::IsDoubleArray()
 {
 	return (Type == 116);
 }
-void ULowEntryByteDataEntry::SetDoubleArray(const TArray<double>& Value)
+void ULowEntryByteDataEntry::SetDoubleArray(const TArray<float>& Value)
 {
 	Type = 116;
 	DoubleArrayValue = Value;
 }
-TArray<double> ULowEntryByteDataEntry::GetDoubleArray()
+TArray<float> ULowEntryByteDataEntry::GetDoubleArray()
 {
 	return DoubleArrayValue;
 }

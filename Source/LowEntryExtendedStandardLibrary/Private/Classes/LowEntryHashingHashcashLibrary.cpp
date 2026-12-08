@@ -57,7 +57,7 @@ FString ULowEntryHashingHashcashLibrary::hashCustomCreationDate(const FString& r
 
 	while (true)
 	{
-		buffer.SetNum(prefixpos, EAllowShrinking::No);
+		buffer.SetNum(prefixpos, false);
 
 		TArray<uint8> randomBytes;
 		ULowEntryExtendedStandardLibrary::GenerateRandomBytes(12, randomBytes);
